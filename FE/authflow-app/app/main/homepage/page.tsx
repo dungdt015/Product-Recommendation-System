@@ -9,6 +9,9 @@ import {
   ChevronLeft, ArrowRight, Activity, MapPin, Mail, Phone, RefreshCw, Hexagon
 } from 'lucide-react';
 
+// Nhập component AbandonedCartAlert vào đây
+import AbandonedCartAlert from '@/components/features/storefront/AbandonedCartAlert';
+
 // ==========================================
 // COMPONENT: THẺ SẢN PHẨM GỢI Ý (AI SUGGESTION)
 // ==========================================
@@ -151,7 +154,7 @@ export default function PersonalizedHomePage() {
           {/* Background Image */}
           <div 
             className="absolute inset-0 bg-cover bg-center bg-zinc-100"
-            style={{ backgroundImage: 'url("/images/hero-smart-home.jpg")' }} // Thay ảnh phòng khách thông minh vào đây
+            style={{ backgroundImage: 'url("/images/hero-smart-home.jpg")' }}
           />
           {/* Gradient Overlay for Text Readability */}
           <div className="absolute inset-0 bg-gradient-to-r from-white via-white/80 to-transparent" />
@@ -214,33 +217,13 @@ export default function PersonalizedHomePage() {
             </Link>
           </div>
 
-          {/* Grid Layout (5 columns for desktop as per design) */}
+          {/* Grid Layout */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            <AICard 
-              category="ÂM THANH" name="Tai Nghe Sony" 
-              price="8.490.000₫" rating={4.9} reviews={120} 
-              image="/images/prod-ai-1.jpg" 
-            />
-            <AICard 
-              category="PHỤ KIỆN" name="Bàn Phím Cơ Keychron Q1" 
-              price="3.250.000₫" rating={4.8} reviews={85} 
-              image="/images/prod-ai-2.jpg" 
-            />
-            <AICard 
-              category="SMART HOME" name="Đèn Bàn Xiaomi Mi Smart" 
-              price="990.000₫" rating={4.7} reviews={210} 
-              image="/images/prod-ai-3.jpg" 
-            />
-            <AICard 
-              category="ÂM THANH" name="Loa Bluetooth Marshall" 
-              price="4.790.000₫" rating={4.9} reviews={342} 
-              image="/images/prod-ai-4.jpg" 
-            />
-            <AICard 
-              category="PHỤ KIỆN" name="Chuột Gaming Logitech G" 
-              price="2.890.000₫" rating={4.8} reviews={154} 
-              image="/images/prod-ai-5.jpg" 
-            />
+            <AICard category="ÂM THANH" name="Tai Nghe Sony" price="8.490.000₫" rating={4.9} reviews={120} image="/images/prod-ai-1.jpg" />
+            <AICard category="PHỤ KIỆN" name="Bàn Phím Cơ Keychron Q1" price="3.250.000₫" rating={4.8} reviews={85} image="/images/prod-ai-2.jpg" />
+            <AICard category="SMART HOME" name="Đèn Bàn Xiaomi Mi Smart" price="990.000₫" rating={4.7} reviews={210} image="/images/prod-ai-3.jpg" />
+            <AICard category="ÂM THANH" name="Loa Bluetooth Marshall" price="4.790.000₫" rating={4.9} reviews={342} image="/images/prod-ai-4.jpg" />
+            <AICard category="PHỤ KIỆN" name="Chuột Gaming Logitech G" price="2.890.000₫" rating={4.8} reviews={154} image="/images/prod-ai-5.jpg" />
           </div>
         </section>
 
@@ -257,27 +240,23 @@ export default function PersonalizedHomePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
-            <TrendCard 
-              category="SMARTWATCH" name="Apple Watch Series 9" 
-              price="10.200.000₫" rating={4.9} badge="BEST SELLER" 
-              image="/images/trend-1.jpg" 
-            />
-            <TrendCard 
-              category="MÁY ẢNH" name="Máy Ảnh Fujifilm X100V" 
-              price="35.500.000₫" rating={4.8} badge="HOT TREND" 
-              image="/images/trend-2.jpg" 
-            />
-            <TrendCard 
-              category="PHỤ KIỆN" name="Túi Đeo Chéo Peak Design" 
-              price="3.890.000₫" rating={4.7} badge="MỚI NHẤT" 
-              image="/images/trend-3.jpg" 
-            />
-            <TrendCard 
-              category="ĐỜI SỐNG" name="Bình Giữ Nhiệt Hydro Flask" 
-              price="1.250.000₫" rating={4.9} badge="RESTOCK" 
-              image="/images/trend-4.jpg" 
-            />
+            <TrendCard category="SMARTWATCH" name="Apple Watch Series 9" price="10.200.000₫" rating={4.9} badge="BEST SELLER" image="/images/trend-1.jpg" />
+            <TrendCard category="MÁY ẢNH" name="Máy Ảnh Fujifilm X100V" price="35.500.000₫" rating={4.8} badge="HOT TREND" image="/images/trend-2.jpg" />
+            <TrendCard category="PHỤ KIỆN" name="Túi Đeo Chéo Peak Design" price="3.890.000₫" rating={4.7} badge="MỚI NHẤT" image="/images/trend-3.jpg" />
+            <TrendCard category="ĐỜI SỐNG" name="Bình Giữ Nhiệt Hydro Flask" price="1.250.000₫" rating={4.9} badge="RESTOCK" image="/images/trend-4.jpg" />
           </div>
+        </section>
+
+        {/* ========================================== */}
+        {/* NHÚNG COMPONENT: ABANDONED CART ALERT     */}
+        {/* ========================================== */}
+        <section className="mb-20 flex flex-col items-center">
+          <div className="text-center mb-8">
+            <span className="text-xs font-bold text-cyan-500 uppercase tracking-widest bg-cyan-50 px-3 py-1 rounded-full">
+              Góc nhắc nhở
+            </span>
+          </div>
+          <AbandonedCartAlert />
         </section>
 
         {/* SECTION: ĐĂNG KÝ NHẬN TIN TỨC AI (NEWSLETTER) */}

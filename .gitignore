@@ -1,4 +1,122 @@
-# Compiled class file
+# ==============================================================================
+# 1. FRONTEND (React / Node.js)
+# ==============================================================================
+# Thư viện
+frontend/node_modules/
+frontend/.pnp
+frontend/.pnp.js
+
+# Build & Chạy thực tế (Production)
+frontend/build/
+frontend/dist/
+frontend/.next/
+frontend/out/
+
+# File rác sinh ra trong quá trình chạy (Logs & Caches)
+frontend/logs
+frontend/*.log
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/.npm/
+frontend/.eslintcache
+frontend/.stylelintcache
+
+# File báo cáo khi chạy Test
+frontend/coverage/
+
+# File chứa biến môi trường (Bảo mật tuyệt đối không đưa lên)
+frontend/.env
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+
+# ==============================================================================
+# 2. BACKEND (Java Spring Boot)
+# ==============================================================================
+# Thư mục sinh ra khi build và chạy code Java
+backend/target/
+backend/build/
+backend/out/
+backend/bin/
+backend/.gradle/
+
+# File bytecode đã biên dịch
+*.class
+
+# File đóng gói ứng dụng
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+
+# File rác ghi chú quá trình chạy server (Logs)
+backend/logs/
+*.log
+
+# Cấu hình môi trường local (Tránh lộ mật khẩu Database)
+backend/src/main/resources/application-local.properties
+backend/src/main/resources/application-local.yml
+backend/src/main/resources/application-dev.yml
+backend/src/main/resources/application-dev.properties
+
+
+# ==============================================================================
+# 3. CẤU HÌNH IDE & EDITOR (Rác từ phần mềm code)
+# ==============================================================================
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.workspace.xml
+
+# Eclipse / Spring Tool Suite
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# Visual Studio Code (Bỏ qua cấu hình cá nhân, giữ lại file gợi ý extension)
+.vscode/*
+!.vscode/extensions.json
+.history/
+
+# Cursor IDE (Chặn lịch sử chat AI và index cục bộ)
+.cursor/
+.cursorworkspace/
+
+
+# ==============================================================================
+# 4. HỆ ĐIỀU HÀNH (File rác ẩn do máy tính tự tạo)
+# ==============================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*# Compiled class file
 *.class
 
 # Log file
