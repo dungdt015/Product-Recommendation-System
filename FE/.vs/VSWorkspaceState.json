@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\authflow-app",
+    "\\authflow-app\\app",
+    "\\authflow-app\\app\\(auth)",
+    "\\authflow-app\\app\\(auth)\\sign-in",
+    "\\authflow-app\\app\\(auth)\\sign-up",
+    "\\authflow-app\\app\\dashboard",
+    "\\authflow-app\\components",
+    "\\authflow-app\\lib",
+    "\\authflow-app\\public"
+  ],
+  "SelectedNode": "\\authflow-app\\app\\(auth)\\sign-in\\page.tsx",
+  "PreviewInSolutionExplorer": false
+}

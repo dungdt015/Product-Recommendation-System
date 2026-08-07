@@ -2,41 +2,82 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 
+// 1. Định nghĩa Type chuẩn xác cho dữ liệu form
+interface SignInData {
+  email: string;
+  password: string;
+  rememberMe?: boolean;
+}
+
 export default function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter(); // Dùng để chuyển trang sau khi login thành công
+
+  // 2. Tích hợp Type SignInData và lấy trạng thái isSubmitting
   const {
     register,
     handleSubmit,
-    formState: { errors },
-  } = useForm({
+    formState: { errors, isSubmitting },
+  } = useForm<SignInData>({
     mode: 'onChange',
   });
 
-  const onSubmit = (data: any) => {
-    console.log('Form Data:', data);
-    // Xử lý logic đăng nhập tại đây
+  const onSubmit = async (data: SignInData) => {
+    try {
+      const response = await fetch("http://localhost:5122/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: data.email,
+          password: data.password,
+        }),
+      });
+
+      // 1. Đọc kết quả dưới dạng text thô trước để tránh lỗi sập JSON
+      const textResult = await response.text();
+      
+      // 2. Kiểm tra nếu Backend trả về rỗng
+      if (!textResult) {
+         alert(`Lỗi Backend! Status Code: ${response.status}. Server kết nối được nhưng không trả về dữ liệu.`);
+         return;
+      }
+
+      // 3. Nếu có dữ liệu thì mới parse sang JSON
+      const result = JSON.parse(textResult);
+
+      if (response.ok) {
+        localStorage.setItem("jwt_token", result.token);
+        router.push('main/homepage');
+      } else {
+        alert(result.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại!");
+      }
+    } catch (error) {
+      console.error('Lỗi khi gọi API:', error);
+      alert("Đã xảy ra lỗi trong quá trình xử lý. Vui lòng nhấn F12 để xem chi tiết!");
+    }
   };
 
   return (
-    // Container bao phủ toàn bộ 100% màn hình
     <div 
       className="min-h-screen w-full flex font-sans antialiased text-gray-900 bg-white"
       style={{ fontFamily: 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
     >
       
-      {/* Nửa Trái - Hình ảnh minh họa cover kín không gian */}
+      {/* Nửa Trái - Hình ảnh minh họa */}
       <div className="relative hidden lg:flex w-1/2 bg-zinc-900">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: 'url("/images/auth-bg.jpg")' }} 
         />
-        {/* Gradient overlay để làm nổi bật chữ */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
         
         <div className="absolute bottom-16 left-16 right-16 text-white">
@@ -49,9 +90,8 @@ export default function SignInPage() {
         </div>
       </div>
 
-      {/* Nửa Phải - Form đăng nhập canh giữa */}
+      {/* Nửa Phải - Form đăng nhập */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 md:p-24 relative">
-        {/* Giới hạn chiều rộng của form để không bị giãn quá mức trên màn hình to */}
         <div className="w-full max-w-[440px]">
           <div className="mb-10">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3 text-gray-900">
@@ -85,7 +125,7 @@ export default function SignInPage() {
               {errors.email && (
                 <p className="text-sm text-red-500 mt-1.5 flex items-center gap-1.5">
                   <span className="w-3.5 h-3.5 rounded-full border border-red-500 flex items-center justify-center text-[9px] font-bold">!</span>
-                  {errors.email.message as string}
+                  {errors.email.message}
                 </p>
               )}
             </div>
@@ -107,7 +147,7 @@ export default function SignInPage() {
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
-                  className="pl-11 pr-11 h-12 rounded-xl border-gray-300 text-base tracking-wide"
+                  className={`pl-11 pr-11 h-12 rounded-xl border-gray-300 text-base tracking-wide ${errors.password ? 'border-red-500' : ''}`}
                   {...register('password', { required: 'Vui lòng nhập mật khẩu' })}
                 />
                 <button
@@ -118,6 +158,12 @@ export default function SignInPage() {
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
+              {errors.password && (
+                <p className="text-sm text-red-500 mt-1.5 flex items-center gap-1.5">
+                  <span className="w-3.5 h-3.5 rounded-full border border-red-500 flex items-center justify-center text-[9px] font-bold">!</span>
+                  {errors.password.message}
+                </p>
+              )}
             </div>
 
             {/* Ghi nhớ đăng nhập */}
@@ -135,9 +181,14 @@ export default function SignInPage() {
               </label>
             </div>
 
-            {/* Nút Đăng nhập */}
-            <Button type="submit" className="w-full h-12 rounded-xl text-base font-bold bg-[#00c8f8] hover:bg-[#00b0db] text-white transition-all shadow-md shadow-[#00c8f8]/20 mt-2">
-              Đăng Nhập <ArrowRight className="ml-2 h-5 w-5" />
+            {/* Nút Đăng nhập - 4. Thêm loading state */}
+            <Button 
+              type="submit" 
+              disabled={isSubmitting}
+              className="w-full h-12 rounded-xl text-base font-bold bg-[#00c8f8] hover:bg-[#00b0db] text-white transition-all shadow-md shadow-[#00c8f8]/20 mt-2 disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              {isSubmitting ? 'Đang xử lý...' : 'Đăng Nhập'}
+              {!isSubmitting && <ArrowRight className="ml-2 h-5 w-5" />}
             </Button>
           </form>
 

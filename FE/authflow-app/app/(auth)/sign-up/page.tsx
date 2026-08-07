@@ -2,53 +2,101 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { User, Mail, Lock, Eye, EyeOff, CheckCircle2, Circle } from 'lucide-react';
 
+// 1. Khai báo Interface cho form dữ liệu
+interface SignUpData {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword?: string;
+  terms?: boolean;
+}
+
 export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const router = useRouter(); // Khởi tạo router để điều hướng
 
   const {
     register,
     handleSubmit,
     watch,
-    formState: { errors },
-  } = useForm({
+    formState: { errors, isSubmitting }, // Trích xuất isSubmitting để làm UI Loading
+  } = useForm<SignUpData>({
     mode: 'onChange',
   });
 
-  const onSubmit = (data: any) => {
-    console.log('Form Data:', data);
-    // Xử lý logic đăng ký tại đây
+  // 2. Logic gọi API đến Backend
+  const onSubmit = async (data: SignUpData) => {
+    try {
+      // Đóng gói dữ liệu. Bổ sung các trường mặc định mà Backend bắt buộc phải có
+      const payload = {
+        fullName: data.fullName,
+        email: data.email,
+        password: data.password,
+        phoneNumber: "", // Giá trị mặc định
+        gender: "Other",
+        dateOfBirth: new Date().toISOString(),
+        avatarUrl: "",
+        address: "",
+        city: ""
+      };
+
+      const response = await fetch("http://localhost:5122/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const textResult = await response.text();
+
+      // Kiểm tra phản hồi rỗng từ server (Lỗi 404, 500)
+      if (!textResult) {
+        alert(`Lỗi Backend! Status Code: ${response.status}. Server không trả về dữ liệu.`);
+        return;
+      }
+
+      const result = JSON.parse(textResult);
+
+      if (response.ok) {
+        alert("Đăng ký thành công! Chuyển hướng đến trang Đăng nhập.");
+        router.push('/sign-in'); // Điều hướng về form Login
+      } else {
+        alert(result.message || "Đăng ký thất bại. Vui lòng kiểm tra lại thông tin!");
+      }
+    } catch (error) {
+      console.error('Lỗi khi gọi API Đăng ký:', error);
+      alert("Đã xảy ra lỗi hệ thống. Không thể kết nối tới Backend.");
+    }
   };
 
   const password = watch('password', '');
 
-  // Logic kiểm tra điều kiện mật khẩu theo thời gian thực
   const hasMinLength = password.length >= 8;
   const hasNumber = /\d/.test(password);
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
 
   return (
-    // Container bao phủ toàn bộ 100% màn hình
-    <div 
+    <div
       className="min-h-screen w-full flex font-sans antialiased text-gray-900 bg-white"
       style={{ fontFamily: 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
     >
-      
-      {/* Nửa Trái - Hình ảnh minh họa cover kín không gian */}
+
       <div className="relative hidden lg:flex w-1/2 bg-zinc-900">
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: 'url("/images/auth-bg-2.jpg")' }} 
+          style={{ backgroundImage: 'url("/images/auth-bg-2.jpg")' }}
         />
-        {/* Gradient overlay để làm nổi bật chữ */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-        
+
         <div className="absolute bottom-16 left-16 right-16 text-white">
           <p className="text-3xl font-medium mb-6 italic leading-relaxed">
             "Design is not just what it looks like and feels like. Design is how it works."
@@ -59,9 +107,7 @@ export default function SignUpPage() {
         </div>
       </div>
 
-      {/* Nửa Phải - Form đăng ký canh giữa */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-12 md:p-16 lg:p-24 relative overflow-y-auto">
-        {/* Giới hạn chiều rộng của form (max-w-[480px]) */}
         <div className="w-full max-w-[480px] py-8">
           <div className="mb-8">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-3 text-gray-900">
@@ -88,7 +134,7 @@ export default function SignUpPage() {
               {errors.fullName && (
                 <p className="text-sm text-red-500 mt-1.5 flex items-center gap-1.5">
                   <span className="w-3.5 h-3.5 rounded-full border border-red-500 flex items-center justify-center text-[9px] font-bold">!</span>
-                  {errors.fullName.message as string}
+                  {errors.fullName.message}
                 </p>
               )}
             </div>
@@ -115,7 +161,7 @@ export default function SignUpPage() {
               {errors.email && (
                 <p className="text-sm text-red-500 mt-1.5 flex items-center gap-1.5">
                   <span className="w-3.5 h-3.5 rounded-full border border-red-500 flex items-center justify-center text-[9px] font-bold">!</span>
-                  {errors.email.message as string}
+                  {errors.email.message}
                 </p>
               )}
             </div>
@@ -147,13 +193,12 @@ export default function SignUpPage() {
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
-              
-              {/* Checklist điều kiện mật khẩu (Hiển thị thời gian thực) */}
+
               <div className="pt-2">
                 <div className="flex gap-2 h-1.5 w-full rounded-full overflow-hidden mb-3">
-                   <div className={`h-full flex-1 transition-colors duration-300 ${hasMinLength ? 'bg-[#00c8f8]' : 'bg-gray-200'}`} />
-                   <div className={`h-full flex-1 transition-colors duration-300 ${hasNumber ? 'bg-[#00c8f8]' : 'bg-gray-200'}`} />
-                   <div className={`h-full flex-1 transition-colors duration-300 ${hasSpecialChar ? 'bg-[#00c8f8]' : 'bg-gray-200'}`} />
+                  <div className={`h-full flex-1 transition-colors duration-300 ${hasMinLength ? 'bg-[#00c8f8]' : 'bg-gray-200'}`} />
+                  <div className={`h-full flex-1 transition-colors duration-300 ${hasNumber ? 'bg-[#00c8f8]' : 'bg-gray-200'}`} />
+                  <div className={`h-full flex-1 transition-colors duration-300 ${hasSpecialChar ? 'bg-[#00c8f8]' : 'bg-gray-200'}`} />
                 </div>
                 <div className="space-y-2 text-xs font-medium">
                   <div className={`flex items-center gap-2 transition-colors ${hasMinLength ? 'text-gray-900' : 'text-gray-400'}`}>
@@ -195,17 +240,17 @@ export default function SignUpPage() {
               {errors.confirmPassword && (
                 <p className="text-sm text-red-500 mt-1.5 flex items-center gap-1.5">
                   <span className="w-3.5 h-3.5 rounded-full border border-red-500 flex items-center justify-center text-[9px] font-bold">!</span>
-                  {errors.confirmPassword.message as string}
+                  {errors.confirmPassword.message}
                 </p>
               )}
             </div>
 
             {/* Điều khoản */}
             <div className="flex items-start gap-3 pt-4">
-              <Checkbox 
-                id="terms" 
-                className="mt-1 w-5 h-5 shrink-0 rounded border-gray-300 text-[#00c8f8] data-[state=checked]:bg-[#00c8f8] data-[state=checked]:border-[#00c8f8]" 
-                {...register('terms', { required: 'Bạn cần đồng ý với điều khoản' })}
+              <Checkbox
+                id="terms"
+                className="mt-1 w-5 h-5 shrink-0 rounded border-gray-300 text-[#00c8f8] data-[state=checked]:bg-[#00c8f8] data-[state=checked]:border-[#00c8f8]"
+                {...register('terms')}
               />
               <div className="flex flex-col">
                 <label
@@ -217,15 +262,19 @@ export default function SignUpPage() {
                 {errors.terms && (
                   <p className="text-sm text-red-500 mt-1.5 flex items-center gap-1.5">
                     <span className="w-3.5 h-3.5 rounded-full border border-red-500 flex items-center justify-center text-[9px] font-bold">!</span>
-                    {errors.terms.message as string}
+                    {errors.terms.message}
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Nút Đăng ký */}
-            <Button type="submit" className="w-full h-12 rounded-xl text-base font-bold bg-[#00c8f8] hover:bg-[#00b0db] text-white transition-all shadow-md shadow-[#00c8f8]/20 mt-4">
-              Tạo tài khoản
+            {/* Nút Đăng ký có trạng thái Loading */}
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full h-12 rounded-xl text-base font-bold bg-[#00c8f8] hover:bg-[#00b0db] text-white transition-all shadow-md shadow-[#00c8f8]/20 mt-4 disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              {isSubmitting ? 'Đang thiết lập...' : 'Tạo tài khoản'}
             </Button>
           </form>
 
@@ -254,7 +303,7 @@ export default function SignUpPage() {
             </Button>
             <Button variant="outline" type="button" className="h-12 rounded-xl font-medium border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors">
               <svg className="mr-2 h-5 w-5" fill="#1877F2" viewBox="0 0 24 24">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
               </svg>
               Facebook
             </Button>
