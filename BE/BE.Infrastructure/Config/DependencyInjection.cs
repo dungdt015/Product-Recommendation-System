@@ -1,4 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using BE.Application_.Interfaces;
+using BE.Infrastructure.Repositories;
+using BE.Infrastructure.Services;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -24,6 +27,8 @@ namespace BE.Infrastructure.Config
             // 2. Sau này bạn có thể đăng ký thêm Repositories, UnitOfWork, Third-party APIs ở ngay đây...
             // services.AddScoped<IUserRepository, UserRepository>();
 
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IAuthService, AuthService>();
             return services;
         }
     }
